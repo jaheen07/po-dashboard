@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Central PO Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="loader" id="loader">Loading data.json…</div>
+
+<div class="page" id="page" hidden>
+  <!-- ================= Graphical View ================= -->
+  <section class="dash">
+
+    <!-- Column A: budget + filters -->
+    <div class="col-a">
+      <header class="dash-title">
+        <h1>Purchase Order &amp; Vendor Management Analytics</h1>
+        <p>Built with <span class="heart">♥</span> by AutoBizz</p>
+      </header>
+      <div class="budget-row">
+        <div class="lbl red">Budget</div>
+        <input class="budget-val" id="budgetInput" inputmode="numeric">
+      </div>
+      <div class="budget-remaining" id="budgetRemaining"></div>
+
+      <div class="filters">
+        <label class="lbl brown" for="f-start">Start Date</label><input type="date" class="fin" id="f-start">
+        <label class="lbl brown" for="f-end">End Date</label><input type="date" class="fin" id="f-end">
+
+        <label class="lbl brown" for="f-sku">Product SKU</label><select class="fin" id="f-sku" data-key="sku"></select>
+        <label class="lbl brown" for="f-supplier">Supplier</label><select class="fin" id="f-supplier" data-key="supplier"></select>
+
+        <label class="lbl brown" for="f-method">Shipping Method</label><select class="fin" id="f-method" data-key="shippingMethod"></select>
+        <label class="lbl brown" for="f-pay">Payment Status</label><select class="fin" id="f-pay" data-key="finalPaymentStatus"></select>
+
+        <label class="lbl brown" for="f-wh">WH Delivery Status</label><select class="fin" id="f-wh" data-key="whDeliveryStatus"></select>
+        <label class="lbl brown" for="f-vendor">Shipping Vendors</label><select class="fin" id="f-vendor" data-key="shippingVendor"></select>
+
+        <label class="lbl brown" for="f-po">PO Number</label><select class="fin" id="f-po" data-key="poNumber"></select>
+        <label class="lbl brown" for="f-progress">Progress</label><select class="fin" id="f-progress" data-key="progress"></select>
+      </div>
+      <button class="clear-btn" id="clearAll">Clear Filters</button>
+    </div>
+
+    <!-- Column B: KPIs + status charts -->
+    <div class="col-b">
+      <div class="kpi-row">
+        <div class="kpi"><div class="lbl red">Total POs</div><div class="kval" id="k-total"></div></div>
+        <div class="kpi"><div class="lbl red">Order Quantity</div><div class="kval" id="k-qty"></div></div>
+        <div class="kpi"><div class="lbl red">Shipment Booked</div><div class="kval" id="k-booked"></div></div>
+      </div>
+      <div class="kpi-row icons">
+        <div class="kpi"><div class="lbl green"><span class="ico ico-green">✓</span>Paid POs</div><div class="kval" id="k-paid"></div></div>
+        <div class="kpi"><div class="lbl yellow"><span class="ico ico-yellow">●</span>Approved POs</div><div class="kval" id="k-approved"></div></div>
+        <div class="kpi"><div class="lbl red"><span class="ico ico-red">✕</span>Pending POs</div><div class="kval" id="k-pending"></div></div>
+      </div>
+      <div class="b-charts">
+        <div class="card"><div class="ctitle">Shipping Status</div><div class="cbox"><canvas id="c-ship"></canvas></div></div>
+        <div class="card"><div class="ctitle">Delivery Status</div><div class="cbox"><canvas id="c-wh"></canvas></div></div>
+      </div>
+    </div>
+
+    <!-- Column C: Prepay milestone -->
+    <div class="card col-c"><div class="ctitle">Prepay Milestone Net</div><div class="cbox"><canvas id="c-milestone"></canvas></div></div>
+
+    <!-- Column D -->
+    <div class="card col-d1"><div class="ctitle">Financial Status</div><div class="cbox"><canvas id="c-fin"></canvas></div></div>
+    <div class="card col-d2"><div class="ctitle">Progress Tracker</div><div class="cbox"><canvas id="c-progress"></canvas></div></div>
+
+    <!-- Column E -->
+    <div class="card col-e1"><div class="ctitle">WH Receiving Delay Days</div><div class="cbox"><canvas id="c-delay"></canvas></div></div>
+    <div class="card col-e2"><div class="ctitle">Dues Paid Vs Not Paid</div><div class="cbox"><canvas id="c-dues"></canvas></div></div>
+
+    <!-- Column F -->
+    <div class="card col-f"><div class="ctitle">Vendor Reality Check</div><div class="cbox"><canvas id="c-vendor"></canvas></div></div>
+  </section>
+
+  <!-- ================= Tabular View ================= -->
+  <section class="table-wrap">
+    <table id="table"></table>
+  </section>
+
+  <footer class="foot">
+    <span class="foot-copy"> <b>Let's talk with </b> </span>
+    <a class="foot-brand" href="https://www.autobizz.net/contact-us" target="_blank" rel="noopener">
+      <img class="foot-logo" src="assets/autobizz_logo.jpg" alt="">
+      <span> <b>AutoBizz </b></span>
+    </a>
+    <!-- <span> · Demo dashboard. All stores, products and figures are dummy data.</span> -->
+  </footer>
+</div>
+
+<script src="lib/chart.umd.min.js"></script>
+<script src="lib/chartjs-plugin-datalabels.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
