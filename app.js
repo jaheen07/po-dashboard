@@ -179,8 +179,10 @@
     C.progress = barChart("c-progress", { onClick: v => setFilter("progress", v, true) });
     C.delay = barChart("c-delay");
     C.vendor = barChart("c-vendor", { horizontal: true, onClick: v => setFilter("supplier", v, true) });
-    C.vendor.options.plugins.datalabels.formatter = v => v.toFixed(1);
+    C.vendor.options.plugins.datalabels.formatter = v => Math.round(v) + "%";
     C.vendor.options.scales.x.ticks.precision = undefined;
+    C.vendor.options.scales.x.ticks.callback = v => v + "%";
+    C.vendor.options.scales.x.min = 0; C.vendor.options.scales.x.max = 100;
     C.vendor.options.scales.x.title = { display: true, text: "", font: { size: 9.5 } };
 
     C.dues = new Chart(document.getElementById("c-dues"), {
@@ -253,13 +255,13 @@
     ];
     C.dues.update();
 
-    // Vendor Reality Check: avg (actual - initial ETD vendor ship) per supplier, shipped POs only
+    // Vendor Reality Check: on-time % per supplier = shipped on/before initial ETD (day diff <= 0) / total shipped POs
     const g = {};
     rows.filter(r => r.actualVendorShipByDate).forEach(r => {
       (g[r.supplier] = g[r.supplier] || []).push(r.vendorShippingDayDifference);
     });
     const vKeys = Object.keys(g).sort();
-    update(C.vendor, vKeys, vKeys.map(k => +(g[k].reduce((a, b) => a + b, 0) / g[k].length).toFixed(1)));
+    update(C.vendor, vKeys, vKeys.map(k => Math.round(g[k].filter(d => d <= 0).length / g[k].length * 100)));
 
     renderTable(rows);
   }
