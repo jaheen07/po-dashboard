@@ -188,3 +188,9 @@ thead th { background: var(--g-salmon); border: 0; border-right: 1px solid rgba(
 .kpi { display: flex; border-radius: 6px; box-shadow: var(--sh); background: var(--g-card); border: 1px solid #f6d3ce; }
 .kpi .lbl { flex: 1 1 50%; border-radius: 5px 0 0 5px; box-shadow: var(--hl); }
 .kpi .kval { flex: 1 1 50%; border: 0; border-radius: 0 5px 5px 0; box-shadow: none; background: transparent; }
+
+/* info icon: solid black circle with a white "i"; tooltip styled like the chart hover boxes */
+.info { position: relative; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 16px; height: 16px; margin-left: 6px; padding: 0; border-radius: 50%; background: rgba(0,0,0,.5); color: #fff; font: 700 11px/1 Arial, sans-serif; padding-bottom: 1px; cursor: help; vertical-align: middle; user-select: none; outline: none; }
+.info::after { content: attr(data-tip); position: absolute; top: calc(100% + 9px); left: 50%; transform: translateX(-50%); width: max-content; max-width: 240px; padding: 6px 8px; border-radius: 6px; background: rgba(60,60,60,.9); color: #fff; font: 400 11px/1.35 Calibri, "Segoe UI", Arial, sans-serif; text-align: left; letter-spacing: 0; white-space: normal; box-shadow: 0 2px 8px rgba(0,0,0,.18); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .15s; z-index: 50; }
+.info::before { content: ""; position: absolute; top: calc(100% + 4px); left: 50%; transform: translateX(-50%); border: 5px solid transparent; border-top: 0; border-bottom-color: rgba(60,60,60,.9); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .15s; z-index: 50; }
+.info:hover::after, .info:focus::after, .info:hover::before, .info:focus::before { opacity: 1; visibility: visible; }

@@ -116,6 +116,7 @@
         indexAxis: horizontal ? "y" : "x",
         maintainAspectRatio: false, responsive: true,
         layout: { padding: { top: horizontal ? 0 : 16, right: horizontal ? 26 : 4 } },
+        onResize: horizontal ? undefined : (chart) => { if (wrapXLabels(chart)) chart.update("none"); },
         scales: horizontal ? {
           x: { beginAtZero: true, grid, ticks: { precision: 0 } },
           y: { grid: { display: false }, ticks: { autoSkip: false, font: { size: 11 } }, afterFit: yLabelsWidth ? s => { s.width = yLabelsWidth; } : undefined }
@@ -130,9 +131,41 @@
     });
   }
 
+  // wrap x-axis category labels onto multiple lines (at word breaks only, never mid-word)
+  function wrapXLabels(chart) {
+    if (chart.options.indexAxis === "y" || !chart.$rawLabels) return false;
+    const n = chart.$rawLabels.length || 1;
+    const area = chart.chartArea;
+    const plotW = area ? area.right - area.left : chart.width - 50;
+    const slot = Math.max(plotW / n - 10, 30);
+    const split = l => String(Array.isArray(l) ? l.join(" ") : l).split(/\s+/);
+    const ctx = chart.ctx;
+    // shrink the font (down to 7px) if the longest single word would not fit its slot
+    let size = 10;
+    const longest = (sz) => { ctx.save(); ctx.font = sz + "px sans-serif"; const m = Math.max(...chart.$rawLabels.flatMap(split).map(w => ctx.measureText(w).width)); ctx.restore(); return m; };
+    while (size > 7 && longest(size) > slot) size--;
+    chart.options.scales.x.ticks.font.size = size;
+    ctx.save(); ctx.font = size + "px sans-serif";
+    const wrapped = chart.$rawLabels.map(l => {
+      const lines = []; let cur = "";
+      for (const w of split(l)) {
+        if (cur && ctx.measureText(cur + " " + w).width > slot) { lines.push(cur); cur = w; }
+        else cur = cur ? cur + " " + w : w;
+      }
+      if (cur) lines.push(cur);
+      return lines;
+    });
+    ctx.restore();
+    const changed = JSON.stringify(wrapped) !== JSON.stringify(chart.data.labels);
+    chart.data.labels = wrapped;
+    return changed;
+  }
+
   function update(chart, keys, values, labelFn = k => k) {
     chart.$keys = keys;
-    chart.data.labels = keys.map(labelFn);
+    chart.$rawLabels = keys.map(labelFn);
+    chart.data.labels = chart.$rawLabels;
+    wrapXLabels(chart);
     chart.data.datasets[0].data = values;
     chart.update();
   }
