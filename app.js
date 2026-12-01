@@ -32,11 +32,12 @@
     ["initialEtdPortDate", "Initial ETD Port Date", "date"], ["currentEtdPortDate", "Current ETD Port Date", "date"],
     ["initialEtdWhReceivingDate", "Initial ETD WH Receiving Date", "date"],
     ["currentEtdWhReceivingDate", "Current ETD WH Receiving Date", "date"],
-    ["initialEtdFulfillmentDate", "Initial ETD Fulfillment Date", "date"],
-    ["currentEtdFulfillmentDate", "Current ETD Fulfillment Date", "date"],
     ["requiredByDate", "Required By Date", "date"], ["actualWhReceivingDate", "Actual WH Receiving Date", "date"],
     ["totalDaysDelayedFromInitialDate", "Total Days Delayed from Initial Date", "int0"],
-    ["whDeliveryStatus", "WH Delivery Status", "status"], ["cancelTermDate", "Cancel Term Date", "date"]
+    ["whDeliveryStatus", "WH Delivery Status", "status"],
+    ["initialEtdFulfillmentDate", "Initial ETD Fulfillment Date", "date"],
+    ["currentEtdFulfillmentDate", "Current ETD Fulfillment Date", "date"],
+    ["cancelTermDate", "Cancel Term Date", "date"]
   ].map(([key, label, type = "text"]) => ({ key, label, type }));
 
   const S = { rows: [], filters: {}, budget: 0, charts: {} };
@@ -272,7 +273,9 @@
       case "date": return v ? xlDate(v) : "-";
       case "money": return money(v || 0);
       case "int": return int(v);
-      case "int0": return String(v ?? 0);
+      case "int0":
+        if (c.key === "totalDaysDelayedFromInitialDate" && (v ?? 0) < 0) return "No delay";
+        return String(v ?? 0);
       case "bool": return v ? "TRUE" : "FALSE";
       case "status": return v ? esc(withEmoji(v)) : "-";
       default: return v === "" || v == null ? "-" : esc(v);
